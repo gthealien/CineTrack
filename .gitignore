@@ -1,0 +1,15 @@
+# Private API credentials
+Secrets.xcconfig
+
+# macOS files
+.DS_Store
+
+# Xcode user settings
+xcuserdata/
+*.xcuserstate
+
+# Xcode build files
+DerivedData/
+build/
+.build/
+

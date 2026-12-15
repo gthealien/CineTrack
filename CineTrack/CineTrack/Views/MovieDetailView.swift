@@ -1,63 +1,195 @@
 import SwiftUI
 
 struct MovieDetailView: View {
+
+    let movie: Movie
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color.purple.opacity(0.2))
-                    .frame(height: 320)
-                    .overlay {
-                        Image(systemName: "film")
-                            .font(.system(size: 60))
-                            .foregroundStyle(.purple)
-                    }
-                
-                Text("Movie Title")
+        GeometryReader { geometry in
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+
+                    backdropImage(
+                        width: max(0, geometry.size.width - 40)
+                    )
+
+                    movieInformation
+
+                    watchlistButton
+
+                    overviewSection
+                }
+                .frame(
+                    width: max(0, geometry.size.width - 40),
+                    alignment: .leading
+                )
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+            }
+        }
+        .background(CineTrackTheme.background)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbarBackground(
+            CineTrackTheme.background,
+            for: .navigationBar
+        )
+        .toolbarBackground(.visible, for: .navigationBar)
+    }
+
+    // MARK: - Backdrop
+
+    private func backdropImage(width: CGFloat) -> some View {
+
+        AsyncImage(
+            url: movie.backdropURL ?? movie.posterURL
+        ) { image in
+
+            image
+                .resizable()
+                .scaledToFill()
+
+        } placeholder: {
+
+            ZStack {
+                CineTrackTheme.cardBackground
+
+                Image(systemName: "film")
                     .font(.largeTitle)
-                    .fontWeight(.bold)
-                
-                HStack {
-                    Image(systemName: "star.fill")
-                        .foregroundStyle(.yellow)
-                    
-                    Text("8.5 / 10")
-                    
-                    Spacer()
-                    
-                    Text("2026")
-                        .foregroundStyle(.secondary)
+                    .foregroundStyle(
+                        CineTrackTheme.lightPurple
+                    )
+            }
+        }
+        .frame(width: width, height: 210)
+        .clipped()
+        .clipShape(
+            RoundedRectangle(cornerRadius: 16)
+        )
+    }
+
+    // MARK: - Movie Information
+
+    private var movieInformation: some View {
+
+        HStack(alignment: .top, spacing: 16) {
+
+            AsyncImage(url: movie.posterURL) { image in
+
+                image
+                    .resizable()
+                    .scaledToFill()
+
+            } placeholder: {
+
+                ZStack {
+                    CineTrackTheme.cardBackground
+
+                    Image(systemName: "film")
+                        .foregroundStyle(
+                            CineTrackTheme.lightPurple
+                        )
                 }
-                
-                Button {
-                    // Watchlist functionality will be added later.
-                } label: {
-                    Label("Add to Watchlist", systemImage: "bookmark")
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.purple)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                
-                Text("Overview")
+            }
+            .frame(width: 100, height: 150)
+            .clipped()
+            .clipShape(
+                RoundedRectangle(cornerRadius: 12)
+            )
+
+            VStack(alignment: .leading, spacing: 10) {
+
+                Text(movie.title)
                     .font(.title2)
                     .fontWeight(.bold)
-                
-                Text("The movie description will appear here once the TMDB API is connected.")
-                    .foregroundStyle(.secondary)
-            }
-            .padding()
-        }
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
+                    .foregroundStyle(
+                        CineTrackTheme.textPrimary
+                    )
+                    .fixedSize(
+                        horizontal: false,
+                        vertical: true
+                    )
 
-#Preview {
-    NavigationStack {
-        MovieDetailView()
+                Text(movie.releaseYear)
+                    .font(.subheadline)
+                    .foregroundStyle(
+                        CineTrackTheme.textSecondary
+                    )
+
+                HStack(spacing: 6) {
+
+                    Image(systemName: "star.fill")
+
+                    Text("\(movie.formattedRating) / 10")
+                        .fontWeight(.semibold)
+                }
+                .foregroundStyle(CineTrackTheme.green)
+
+                Text("\(movie.voteCount) TMDB ratings")
+                    .font(.caption)
+                    .foregroundStyle(
+                        CineTrackTheme.textSecondary
+                    )
+            }
+
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .preferredColorScheme(.dark)
+
+    // MARK: - Watchlist Button
+
+    private var watchlistButton: some View {
+
+        Button {
+            // SwiftData functionality will be added later.
+        } label: {
+
+            Label(
+                "Add to Watchlist",
+                systemImage: "bookmark.fill"
+            )
+            .fontWeight(.bold)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background(CineTrackTheme.green)
+            .foregroundStyle(CineTrackTheme.background)
+            .clipShape(
+                RoundedRectangle(cornerRadius: 12)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Overview
+
+    private var overviewSection: some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            Text("Overview")
+                .font(.title2)
+                .fontWeight(.bold)
+                .foregroundStyle(
+                    CineTrackTheme.lightPurple
+                )
+
+            Text(
+                movie.overview.isEmpty
+                ? "No description available."
+                : movie.overview
+            )
+            .font(.body)
+            .foregroundStyle(
+                CineTrackTheme.textSecondary
+            )
+            .lineSpacing(5)
+            .fixedSize(
+                horizontal: false,
+                vertical: true
+            )
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 }
