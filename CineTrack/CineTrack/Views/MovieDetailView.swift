@@ -1,9 +1,28 @@
 import SwiftUI
+import SwiftData
 
 struct MovieDetailView: View {
 
     let movie: Movie
 
+    @Environment(\.modelContext)
+    private var modelContext
+
+    @Query private var savedMovies: [SavedMovie]
+
+    @State private var showError = false
+    @State private var errorMessage = ""
+
+    private var savedMovie: SavedMovie? {
+        savedMovies.first {
+            $0.movieID == movie.id
+        }
+    }
+
+    private var isSaved: Bool {
+        savedMovie != nil
+    }
+    
     var body: some View {
         GeometryReader { geometry in
 
@@ -143,25 +162,47 @@ struct MovieDetailView: View {
     private var watchlistButton: some View {
 
         Button {
-            // SwiftData functionality will be added later.
+
+            toggleWatchlist()
+
         } label: {
 
             Label(
-                "Add to Watchlist",
-                systemImage: "bookmark.fill"
+                isSaved
+                    ? "Remove from Watchlist"
+                    : "Add to Watchlist",
+
+                systemImage: isSaved
+                    ? "bookmark.slash.fill"
+                    : "bookmark.fill"
             )
             .fontWeight(.bold)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(CineTrackTheme.green)
-            .foregroundStyle(CineTrackTheme.background)
+            .background(
+                isSaved
+                    ? CineTrackTheme.purple
+                    : CineTrackTheme.green
+            )
+            .foregroundStyle(
+                isSaved
+                    ? Color.white
+                    : CineTrackTheme.background
+            )
             .clipShape(
                 RoundedRectangle(cornerRadius: 12)
             )
         }
         .buttonStyle(.plain)
-    }
+        .alert("Watchlist Error", isPresented: $showError) {
 
+            Button("OK", role: .cancel) {}
+
+        } message: {
+
+            Text(errorMessage)
+        }
+    }
     // MARK: - Overview
 
     private var overviewSection: some View {
@@ -191,5 +232,31 @@ struct MovieDetailView: View {
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    
+    private func toggleWatchlist() {
+
+        if let savedMovie {
+
+            modelContext.delete(savedMovie)
+
+        } else {
+
+            let newMovie = SavedMovie(movie: movie)
+
+            modelContext.insert(newMovie)
+        }
+
+        do {
+
+            try modelContext.save()
+
+        } catch {
+
+            modelContext.rollback()
+
+            errorMessage = error.localizedDescription
+            showError = true
+        }
     }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
 
@@ -37,4 +38,8 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .modelContainer(
+            for: SavedMovie.self,
+            inMemory: true
+        )
 }
