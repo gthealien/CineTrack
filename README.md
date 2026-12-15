@@ -1,6 +1,6 @@
 # CineTrack
 
-## CSC 660/680 Final Project
+## CSC 680 Final Project
 
 ### Team Members
 - G Cannon — Individual Developer
