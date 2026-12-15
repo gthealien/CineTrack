@@ -3,6 +3,7 @@ import SwiftUI
 struct DiscoverView: View {
 
     @StateObject private var viewModel = DiscoverViewModel()
+    @State private var showAbout = false
 
     var body: some View {
 
@@ -70,6 +71,10 @@ struct DiscoverView: View {
             }
             .background(CineTrackTheme.background)
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showAbout) {
+
+                AboutView()
+            }
             .task {
 
                 if viewModel.trendingMovies.isEmpty {
@@ -108,6 +113,28 @@ struct DiscoverView: View {
                 Text("CineTrack")
                     .font(.largeTitle)
                     .fontWeight(.heavy)
+
+                Spacer()
+
+                Button {
+
+                    showAbout = true
+
+                } label: {
+
+                    Image(systemName: "info.circle")
+                        .font(.title2)
+                        .foregroundStyle(
+                            CineTrackTheme.lightPurple
+                        )
+                        .frame(width: 44, height: 44)
+                        .background(
+                            CineTrackTheme.cardBackground
+                        )
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("About CineTrack")
             }
             .foregroundStyle(CineTrackTheme.green)
 
