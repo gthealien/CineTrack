@@ -112,11 +112,34 @@ CineTrack follows the Model-View-ViewModel (MVVM) architectural pattern to maint
 ```text
 CineTrack/
 ├── Models/
+│   ├── Movie.swift
+│   ├── MovieResponse.swift
+│   ├── MovieDetails.swift
+│   ├── MovieVideo.swift
+│   ├── Genre.swift
+│   └── SavedMovie.swift
 ├── Views/
+│   ├── DiscoverView.swift
+│   ├── SearchView.swift
+│   ├── MovieDetailView.swift
+│   ├── WatchlistView.swift
+│   ├── SplashView.swift
+│   └── AboutView.swift
 ├── ViewModels/
+│   ├── DiscoverViewModel.swift
+│   ├── SearchViewModel.swift
+│   └── MovieDetailViewModel.swift
 ├── Components/
+│   ├── MovieCard.swift
+│   ├── WatchlistRow.swift
+│   └── CachedAsyncImage.swift
+|   └── PersonalRatingView.swift
+|   └── GenreFilterView.swift
 ├── Services/
+│   ├── TMDBService.swift
+│   └── ImageCache.swift
 ├── Theme/
+│   └── CineTrackTheme.swift
 ├── Assets.xcassets/
 ├── ContentView.swift
 ├── CineTrackApp.swift
