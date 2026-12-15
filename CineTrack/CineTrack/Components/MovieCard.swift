@@ -3,11 +3,14 @@ import SwiftUI
 struct MovieCard: View {
 
     let movie: Movie
+    var width: CGFloat = 135
 
     var body: some View {
+
         VStack(alignment: .leading, spacing: 8) {
 
             AsyncImage(url: movie.posterURL) { phase in
+
                 switch phase {
 
                 case .success(let image):
@@ -16,9 +19,13 @@ struct MovieCard: View {
                         .scaledToFill()
 
                 case .empty:
+
                     if movie.posterURL == nil {
+
                         posterPlaceholder
+
                     } else {
+
                         ZStack {
                             CineTrackTheme.cardBackground
 
@@ -34,7 +41,8 @@ struct MovieCard: View {
                     posterPlaceholder
                 }
             }
-            .frame(width: 135, height: 200)
+            .frame(width: width, height: width * 1.5)
+            .clipped()
             .clipShape(
                 RoundedRectangle(cornerRadius: 12)
             )
@@ -59,23 +67,31 @@ struct MovieCard: View {
             Text(movie.title)
                 .font(.subheadline)
                 .fontWeight(.semibold)
-                .foregroundStyle(CineTrackTheme.textPrimary)
-                .lineLimit(1)
+                .foregroundStyle(
+                    CineTrackTheme.textPrimary
+                )
+                .lineLimit(2)
 
             Text(movie.releaseYear)
                 .font(.caption)
-                .foregroundStyle(CineTrackTheme.textSecondary)
+                .foregroundStyle(
+                    CineTrackTheme.textSecondary
+                )
         }
-        .frame(width: 135, alignment: .leading)
+        .frame(width: width, alignment: .leading)
     }
 
     private var posterPlaceholder: some View {
+
         ZStack {
+
             CineTrackTheme.cardBackground
 
             Image(systemName: "film")
                 .font(.largeTitle)
-                .foregroundStyle(CineTrackTheme.lightPurple)
+                .foregroundStyle(
+                    CineTrackTheme.lightPurple
+                )
         }
     }
 }
