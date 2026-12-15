@@ -49,6 +49,25 @@ struct Movie: Codable, Identifiable, Hashable {
 
         return String(releaseDate.prefix(4))
     }
+    
+    var formattedReleaseDate: String {
+
+        guard let releaseDate else {
+            return "Release date TBA"
+        }
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+
+        guard let date = formatter.date(from: releaseDate) else {
+            return "Release date TBA"
+        }
+
+        formatter.dateFormat = "MMM d, yyyy"
+
+        return formatter.string(from: date)
+    }
 
     var formattedRating: String {
         String(format: "%.1f", voteAverage)

@@ -2,61 +2,94 @@ import SwiftUI
 
 struct DiscoverView: View {
 
-    @State private var trendingMovies: [Movie] = []
-    @State private var popularMovies: [Movie] = []
-
-    @State private var isLoading = true
-    @State private var errorMessage: String?
+    @StateObject private var viewModel = DiscoverViewModel()
 
     var body: some View {
 
         NavigationStack {
-            ScrollView {
 
-                VStack(alignment: .leading, spacing: 28) {
+            GeometryReader { geometry in
 
-                    header
+                let contentWidth = max(
+                    0,
+                    geometry.size.width - 40
+                )
 
-                    if isLoading {
+                ScrollView {
 
-                        loadingView
+                    VStack(alignment: .leading, spacing: 28) {
 
-                    } else if let errorMessage {
+                        header
 
-                        errorView(message: errorMessage)
+                        if viewModel.isLoading {
 
-                    } else {
+                            loadingView
 
-                        if let featuredMovie = trendingMovies.first {
+                        } else if let error = viewModel.errorMessage {
 
-                            featuredSection(movie: featuredMovie)
+                            errorView(message: error) {
+
+                                Task {
+                                    await viewModel.loadMovies()
+                                }
+                            }
+
+                        } else {
+
+                            if let featured = viewModel.trendingMovies.first {
+
+                                featuredMovie(
+                                    movie: featured,
+                                    width: contentWidth
+                                )
+                            }
+
+                            genreSection
+
+                            if viewModel.selectedGenre.id == 0 {
+
+                                allMovieSections
+
+                            } else {
+
+                                genreResults(
+                                    width: contentWidth
+                                )
+                            }
                         }
 
-                        movieSection(
-                            title: "Trending This Week",
-                            movies: trendingMovies
-                        )
-
-                        movieSection(
-                            title: "Popular Movies",
-                            movies: popularMovies
-                        )
+                        attribution
                     }
-
-                    attribution
+                    .frame(
+                        width: contentWidth,
+                        alignment: .leading
+                    )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 16)
                 }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(CineTrackTheme.background)
             .toolbar(.hidden, for: .navigationBar)
             .task {
-                if trendingMovies.isEmpty {
-                    await loadMovies()
+
+                if viewModel.trendingMovies.isEmpty {
+
+                    await viewModel.loadMovies()
                 }
             }
+            .task(id: viewModel.selectedGenre.id) {
+
+                await viewModel.loadGenreMovies(
+                    genre: viewModel.selectedGenre
+                )
+            }
             .refreshable {
-                await loadMovies()
+
+                await viewModel.loadMovies()
+
+                await viewModel.loadGenreMovies(
+                    genre: viewModel.selectedGenre
+                )
             }
         }
     }
@@ -70,14 +103,13 @@ struct DiscoverView: View {
             HStack(spacing: 10) {
 
                 Image(systemName: "film.stack")
-                    .font(.system(size: 30))
-                    .foregroundStyle(CineTrackTheme.green)
+                    .font(.largeTitle)
 
                 Text("CineTrack")
                     .font(.largeTitle)
                     .fontWeight(.heavy)
-                    .foregroundStyle(CineTrackTheme.green)
             }
+            .foregroundStyle(CineTrackTheme.green)
 
             Text("Discover your next favorite movie.")
                 .font(.subheadline)
@@ -89,123 +121,288 @@ struct DiscoverView: View {
 
     // MARK: - Featured Movie
 
-    private func featuredSection(movie: Movie) -> some View {
+    private func featuredMovie(
+        movie: Movie,
+        width: CGFloat
+    ) -> some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        NavigationLink {
 
-            Text("Featured Movie")
+            MovieDetailView(movie: movie)
+
+        } label: {
+
+            VStack(alignment: .leading, spacing: 0) {
+
+                AsyncImage(
+                    url: movie.backdropURL ?? movie.posterURL
+                ) { image in
+
+                    image
+                        .resizable()
+                        .scaledToFill()
+
+                } placeholder: {
+
+                    ZStack {
+
+                        CineTrackTheme.cardBackground
+
+                        Image(systemName: "film")
+                            .font(.largeTitle)
+                            .foregroundStyle(
+                                CineTrackTheme.lightPurple
+                            )
+                    }
+                }
+                .frame(width: width, height: 210)
+                .clipped()
+                .overlay(alignment: .topLeading) {
+
+                    Text("FEATURED")
+                        .font(.caption2)
+                        .fontWeight(.heavy)
+                        .padding(8)
+                        .background(CineTrackTheme.green)
+                        .foregroundStyle(
+                            CineTrackTheme.background
+                        )
+                        .clipShape(Capsule())
+                        .padding(12)
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+
+                    Text(movie.title)
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundStyle(.white)
+
+                    HStack(spacing: 12) {
+
+                        Label(
+                            movie.formattedRating,
+                            systemImage: "star.fill"
+                        )
+                        .foregroundStyle(
+                            CineTrackTheme.green
+                        )
+
+                        Text(movie.releaseYear)
+                            .foregroundStyle(
+                                CineTrackTheme.textSecondary
+                            )
+                    }
+                    .font(.subheadline)
+
+                    Text(movie.overview)
+                        .font(.subheadline)
+                        .foregroundStyle(
+                            CineTrackTheme.textSecondary
+                        )
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
+
+                    Label(
+                        "View Details",
+                        systemImage: "arrow.right"
+                    )
+                    .fontWeight(.bold)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(CineTrackTheme.green)
+                    .foregroundStyle(
+                        CineTrackTheme.background
+                    )
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 10)
+                    )
+                }
+                .padding(16)
+            }
+            .frame(width: width)
+            .background(CineTrackTheme.cardBackground)
+            .clipShape(
+                RoundedRectangle(cornerRadius: 18)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Genre Section
+
+    private var genreSection: some View {
+
+        VStack(alignment: .leading, spacing: 14) {
+
+            Text("Browse by Genre")
                 .font(.title2)
                 .fontWeight(.bold)
                 .foregroundStyle(
                     CineTrackTheme.lightPurple
                 )
 
-            NavigationLink {
-
-                MovieDetailView(movie: movie)
-
-            } label: {
-
-                VStack(alignment: .leading, spacing: 0) {
-
-                    AsyncImage(
-                        url: movie.backdropURL ?? movie.posterURL
-                    ) { image in
-
-                        image
-                            .resizable()
-                            .scaledToFill()
-
-                    } placeholder: {
-
-                        ZStack {
-
-                            CineTrackTheme.cardBackground
-
-                            Image(systemName: "film")
-                                .font(.largeTitle)
-                                .foregroundStyle(
-                                    CineTrackTheme.lightPurple
-                                )
-                        }
-                    }
-                    .frame(height: 200)
-                    .frame(maxWidth: .infinity)
-                    .clipped()
-
-                    VStack(alignment: .leading, spacing: 12) {
-
-                        Text(movie.title)
-                            .font(.title2)
-                            .fontWeight(.bold)
-                            .foregroundStyle(.white)
-
-                        HStack {
-
-                            Image(systemName: "star.fill")
-
-                            Text("\(movie.formattedRating) / 10")
-
-                            Spacer()
-
-                            Text(movie.releaseYear)
-                                .foregroundStyle(
-                                    CineTrackTheme.textSecondary
-                                )
-                        }
-                        .foregroundStyle(CineTrackTheme.green)
-
-                        Text(movie.overview)
-                            .font(.subheadline)
-                            .foregroundStyle(
-                                CineTrackTheme.textSecondary
-                            )
-                            .lineLimit(2)
-
-                        Text("View Details")
-                            .fontWeight(.bold)
-                            .frame(maxWidth: .infinity)
-                            .padding(12)
-                            .background(CineTrackTheme.green)
-                            .foregroundStyle(
-                                CineTrackTheme.background
-                            )
-                            .clipShape(
-                                RoundedRectangle(cornerRadius: 10)
-                            )
-                    }
-                    .padding()
-                }
-                .background(CineTrackTheme.cardBackground)
-                .clipShape(
-                    RoundedRectangle(cornerRadius: 16)
-                )
-            }
-            .buttonStyle(.plain)
+            GenreFilterView(
+                selectedGenre: $viewModel.selectedGenre
+            )
         }
     }
 
-    // MARK: - Movie Sections
+    // MARK: - All Movie Categories
+
+    private var allMovieSections: some View {
+
+        VStack(alignment: .leading, spacing: 28) {
+
+            movieSection(
+                title: "Trending This Week",
+                icon: "flame.fill",
+                movies: viewModel.trendingMovies
+            )
+
+            movieSection(
+                title: "Popular Movies",
+                icon: "heart.fill",
+                movies: viewModel.popularMovies
+            )
+
+            movieSection(
+                title: "Now Playing",
+                icon: "play.circle.fill",
+                movies: viewModel.nowPlayingMovies
+            )
+
+            movieSection(
+                title: "Coming Soon",
+                icon: "calendar",
+                movies: viewModel.upcomingMovies,
+                showReleaseDate: true
+            )
+
+            movieSection(
+                title: "Top Rated",
+                icon: "star.fill",
+                movies: viewModel.topRatedMovies
+            )
+        }
+    }
+
+    // MARK: - Reusable Movie Section
 
     private func movieSection(
         title: String,
-        movies: [Movie]
+        icon: String,
+        movies: [Movie],
+        showReleaseDate: Bool = false
     ) -> some View {
 
         VStack(alignment: .leading, spacing: 14) {
 
-            Text(title)
+            HStack(spacing: 8) {
+
+                Image(systemName: icon)
+                    .foregroundStyle(
+                        CineTrackTheme.green
+                    )
+
+                Text(title)
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .foregroundStyle(
+                        CineTrackTheme.lightPurple
+                    )
+            }
+
+            if movies.isEmpty {
+
+                Text("No movies available.")
+                    .font(.subheadline)
+                    .foregroundStyle(
+                        CineTrackTheme.textSecondary
+                    )
+
+            } else {
+
+                ScrollView(
+                    .horizontal,
+                    showsIndicators: false
+                ) {
+
+                    LazyHStack(alignment: .top, spacing: 14) {
+
+                        ForEach(movies) { movie in
+
+                            NavigationLink {
+
+                                MovieDetailView(movie: movie)
+
+                            } label: {
+
+                                MovieCard(
+                                    movie: movie,
+                                    showReleaseDate: showReleaseDate
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Genre Results
+
+    private func genreResults(
+        width: CGFloat
+    ) -> some View {
+
+        VStack(alignment: .leading, spacing: 16) {
+
+            Text("\(viewModel.selectedGenre.name) Movies")
                 .font(.title2)
                 .fontWeight(.bold)
                 .foregroundStyle(
                     CineTrackTheme.lightPurple
                 )
 
-            ScrollView(.horizontal, showsIndicators: false) {
+            if viewModel.isGenreLoading {
 
-                LazyHStack(alignment: .top, spacing: 16) {
+                loadingView
 
-                    ForEach(movies) { movie in
+            } else if let error = viewModel.genreError {
+
+                errorView(message: error) {
+
+                    Task {
+
+                        await viewModel.loadGenreMovies(
+                            genre: viewModel.selectedGenre
+                        )
+                    }
+                }
+
+            } else if viewModel.genreMovies.isEmpty {
+
+                Text("No movies found for this genre.")
+                    .foregroundStyle(
+                        CineTrackTheme.textSecondary
+                    )
+                    .padding(.vertical, 30)
+
+            } else {
+
+                let cardWidth = max(0, (width - 16) / 2)
+
+                LazyVGrid(
+                    columns: [
+                        GridItem(.flexible(), spacing: 16),
+                        GridItem(.flexible(), spacing: 16)
+                    ],
+                    spacing: 24
+                ) {
+
+                    ForEach(viewModel.genreMovies) { movie in
 
                         NavigationLink {
 
@@ -213,7 +410,10 @@ struct DiscoverView: View {
 
                         } label: {
 
-                            MovieCard(movie: movie)
+                            MovieCard(
+                                movie: movie,
+                                width: cardWidth
+                            )
                         }
                         .buttonStyle(.plain)
                     }
@@ -232,7 +432,7 @@ struct DiscoverView: View {
                 .tint(CineTrackTheme.green)
                 .scaleEffect(1.5)
 
-            Text("Discovering movies...")
+            Text("Loading movies...")
                 .foregroundStyle(
                     CineTrackTheme.textSecondary
                 )
@@ -241,9 +441,12 @@ struct DiscoverView: View {
         .padding(.vertical, 60)
     }
 
-    // MARK: - Error Handling
+    // MARK: - Error
 
-    private func errorView(message: String) -> some View {
+    private func errorView(
+        message: String,
+        retry: @escaping () -> Void
+    ) -> some View {
 
         VStack(spacing: 16) {
 
@@ -253,22 +456,18 @@ struct DiscoverView: View {
 
             Text("Unable to Load Movies")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(
+                    CineTrackTheme.lightPurple
+                )
 
             Text(message)
                 .font(.subheadline)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(
                     CineTrackTheme.textSecondary
                 )
-                .multilineTextAlignment(.center)
 
-            Button {
-
-                Task {
-                    await loadMovies()
-                }
-
-            } label: {
+            Button(action: retry) {
 
                 Text("Try Again")
                     .fontWeight(.bold)
@@ -278,15 +477,16 @@ struct DiscoverView: View {
                         CineTrackTheme.background
                     )
                     .clipShape(
-                        RoundedRectangle(cornerRadius: 10)
+                        RoundedRectangle(cornerRadius: 12)
                     )
             }
+            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 40)
+        .padding(.vertical, 30)
     }
 
-    // MARK: - Attribution
+    // MARK: - TMDB Attribution
 
     private var attribution: some View {
 
@@ -294,44 +494,17 @@ struct DiscoverView: View {
             "This product uses the TMDB API but is not endorsed or certified by TMDB."
         )
         .font(.caption2)
-        .foregroundStyle(CineTrackTheme.textSecondary)
-        .padding(.vertical)
-    }
-
-    // MARK: - API
-
-    @MainActor
-    private func loadMovies() async {
-
-        isLoading = true
-        errorMessage = nil
-
-        defer {
-            isLoading = false
-        }
-
-        do {
-
-            async let trending = TMDBService.shared
-                .fetchTrendingMovies()
-
-            async let popular = TMDBService.shared
-                .fetchPopularMovies()
-
-            let (trendingResults, popularResults) =
-                try await (trending, popular)
-
-            trendingMovies = trendingResults
-            popularMovies = popularResults
-
-        } catch {
-
-            errorMessage = error.localizedDescription
-        }
+        .foregroundStyle(
+            CineTrackTheme.textSecondary
+        )
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
     }
 }
 
 #Preview {
+
     DiscoverView()
         .preferredColorScheme(.dark)
 }

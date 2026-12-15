@@ -67,7 +67,129 @@ struct TMDBService {
 
         return response.results
     }
+    
+    // MARK: - Now Playing Movies
 
+    func fetchNowPlayingMovies() async throws -> [Movie] {
+
+        let response: MovieResponse = try await request(
+            endpoint: "/movie/now_playing"
+        )
+
+        return response.results
+    }
+
+    // MARK: - Upcoming Movies
+
+    func fetchUpcomingMovies() async throws -> [Movie] {
+
+        let response: MovieResponse = try await request(
+            endpoint: "/movie/upcoming",
+            queryItems: [
+                URLQueryItem(name: "region", value: "US")
+            ]
+        )
+
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd"
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.timeZone = .current
+
+        let today = Calendar.current.startOfDay(for: Date())
+
+        return response.results.filter { movie in
+
+            guard let releaseDate = movie.releaseDate,
+                  let date = dateFormatter.date(from: releaseDate)
+            else {
+                return false
+            }
+
+            return date > today
+
+        }.sorted {
+
+            ($0.releaseDate ?? "") < ($1.releaseDate ?? "")
+        }
+    }
+
+    // MARK: - Top Rated Movies
+
+    func fetchTopRatedMovies() async throws -> [Movie] {
+
+        let response: MovieResponse = try await request(
+            endpoint: "/movie/top_rated"
+        )
+
+        return response.results
+    }
+
+    // MARK: - Movies by Genre
+
+    func fetchMoviesByGenre(
+        genreID: Int
+    ) async throws -> [Movie] {
+
+        let response: MovieResponse = try await request(
+            endpoint: "/discover/movie",
+            queryItems: [
+                URLQueryItem(
+                    name: "with_genres",
+                    value: String(genreID)
+                ),
+                URLQueryItem(
+                    name: "sort_by",
+                    value: "popularity.desc"
+                ),
+                URLQueryItem(
+                    name: "include_adult",
+                    value: "false"
+                )
+            ]
+        )
+
+        return response.results
+    }
+
+    // MARK: - Movie Recommendations
+
+    func fetchRecommendations(
+        movieID: Int
+    ) async throws -> [Movie] {
+
+        let response: MovieResponse = try await request(
+            endpoint: "/movie/\(movieID)/recommendations"
+        )
+
+        return response.results
+    }
+
+    // MARK: - Movie Details
+
+    func fetchMovieDetails(
+        movieID: Int
+    ) async throws -> MovieDetails {
+
+        let response: MovieDetails = try await request(
+            endpoint: "/movie/\(movieID)"
+        )
+
+        return response
+    }
+
+    // MARK: - Movie Videos
+
+    func fetchMovieVideos(
+        movieID: Int
+    ) async throws -> [MovieVideo] {
+
+        let response: MovieVideoResponse = try await request(
+            endpoint: "/movie/\(movieID)/videos"
+        )
+
+        return response.results
+    }
+    
     // MARK: - API Request
 
     private func request<T: Decodable>(

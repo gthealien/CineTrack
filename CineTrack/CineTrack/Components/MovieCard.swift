@@ -4,6 +4,7 @@ struct MovieCard: View {
 
     let movie: Movie
     var width: CGFloat = 135
+    var showReleaseDate: Bool = false
 
     var body: some View {
 
@@ -72,7 +73,11 @@ struct MovieCard: View {
                 )
                 .lineLimit(2)
 
-            Text(movie.releaseYear)
+            Text(
+                showReleaseDate
+                    ? movie.formattedReleaseDate
+                    : movie.releaseYear
+            )
                 .font(.caption)
                 .foregroundStyle(
                     CineTrackTheme.textSecondary
