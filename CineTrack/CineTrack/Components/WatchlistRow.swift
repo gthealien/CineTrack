@@ -148,26 +148,9 @@ struct WatchlistRow: View {
 
     private var posterImage: some View {
 
-        AsyncImage(
+        CachedAsyncImage(
             url: savedMovie.movie.posterURL
-        ) { image in
-
-            image
-                .resizable()
-                .scaledToFill()
-
-        } placeholder: {
-
-            ZStack {
-
-                CineTrackTheme.background
-
-                Image(systemName: "film")
-                    .foregroundStyle(
-                        CineTrackTheme.lightPurple
-                    )
-            }
-        }
+        )
         .frame(width: 95, height: 143)
         .clipped()
         .clipShape(

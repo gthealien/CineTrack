@@ -134,27 +134,9 @@ struct DiscoverView: View {
 
             VStack(alignment: .leading, spacing: 0) {
 
-                AsyncImage(
+                CachedAsyncImage(
                     url: movie.backdropURL ?? movie.posterURL
-                ) { image in
-
-                    image
-                        .resizable()
-                        .scaledToFill()
-
-                } placeholder: {
-
-                    ZStack {
-
-                        CineTrackTheme.cardBackground
-
-                        Image(systemName: "film")
-                            .font(.largeTitle)
-                            .foregroundStyle(
-                                CineTrackTheme.lightPurple
-                            )
-                    }
-                }
+                )
                 .frame(width: width, height: 210)
                 .clipped()
                 .overlay(alignment: .topLeading) {

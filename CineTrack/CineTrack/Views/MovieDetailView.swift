@@ -93,28 +93,13 @@ struct MovieDetailView: View {
 
     // MARK: - Backdrop
 
-    private func backdropImage(width: CGFloat) -> some View {
+    private func backdropImage(
+        width: CGFloat
+    ) -> some View {
 
-        AsyncImage(
+        CachedAsyncImage(
             url: movie.backdropURL ?? movie.posterURL
-        ) { image in
-
-            image
-                .resizable()
-                .scaledToFill()
-
-        } placeholder: {
-
-            ZStack {
-                CineTrackTheme.cardBackground
-
-                Image(systemName: "film")
-                    .font(.largeTitle)
-                    .foregroundStyle(
-                        CineTrackTheme.lightPurple
-                    )
-            }
-        }
+        )
         .frame(width: width, height: 210)
         .clipped()
         .clipShape(
@@ -128,23 +113,9 @@ struct MovieDetailView: View {
 
         HStack(alignment: .top, spacing: 16) {
 
-            AsyncImage(url: movie.posterURL) { image in
-
-                image
-                    .resizable()
-                    .scaledToFill()
-
-            } placeholder: {
-
-                ZStack {
-                    CineTrackTheme.cardBackground
-
-                    Image(systemName: "film")
-                        .foregroundStyle(
-                            CineTrackTheme.lightPurple
-                        )
-                }
-            }
+            CachedAsyncImage(
+                url: movie.posterURL
+            )
             .frame(width: 100, height: 150)
             .clipped()
             .clipShape(
