@@ -75,6 +75,36 @@ CineTrack uses SwiftUI to create an intuitive user interface and SwiftData to pe
 - [x] About screen with developer information and TMDB attribution.
 - [x] Secure API configuration template.
 
+### Project Wireframes
+
+The following wireframes were created during the initial planning and design phase of CineTrack. They illustrate the proposed application layout, navigation, and core user interactions before implementation.
+
+<p align="center">
+  <img src="wireframes/wireframes.png" width="100%" alt="CineTrack Project Wireframes">
+</p>
+
+The final application builds upon these initial wireframes with additional features, improved visual styling, and enhanced functionality.
+
+### Development Hours and Responsibilities
+
+CineTrack was developed as an individual final project. G Cannon was responsible for all aspects of project planning, design, implementation, testing, and documentation.
+
+| Task / Feature | Estimated Hours | Assigned Developer |
+|---|---:|---|
+| Project planning and wireframes | 2 | G Cannon |
+| Xcode project setup and architecture | 1 | G Cannon |
+| TMDB API integration | 3 | G Cannon |
+| Discover screen | 3 | G Cannon |
+| Movie search | 2 | G Cannon |
+| Movie details | 3 | G Cannon |
+| Watchlist and SwiftData persistence | 3 | G Cannon |
+| Watched status and personal ratings | 2 | G Cannon |
+| Additional features | 2 | G Cannon |
+| UI design and branding | 1 | G Cannon |
+| Testing and debugging | 1 | G Cannon |
+| Documentation and submission | 1 | G Cannon |
+| **Total** | **24** | **G Cannon** |
+
 ### Technologies
 
 | Technology | Purpose |
